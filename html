@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Preview</title>
+    <style>
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
+        iframe { width: 100vw; height: 100vh; border: none; }
+        .msg { color: #555; display: flex; justify-content: center; align-items: center; height: 100vh; font-family: sans-serif; }
+    </style>
+</head>
+<body>
+    <div id="status" class="msg">Loading project...</div>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCLpw45mgFqQW-ss-uFEvBt0_IZGgY3Gp8",
+            authDomain: "hosting-9731c.firebaseapp.com",
+            databaseURL: "https://hosting-9731c-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "hosting-9731c",
+            storageBucket: "hosting-9731c.firebasestorage.app",
+            messagingSenderId: "96821178879",
+            appId: "1:96821178879:web:d81ff72a0e8cd2256d37ca"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        window.onload = async () => {
+            const params = new URLSearchParams(window.location.search);
+            const uid = params.get('u'), pid = params.get('id');
+            if(uid && pid){
+                try {
+                    const snap = await get(ref(db, `users/${uid}/projects/${pid}`));
+                    if(snap.exists()){
+                        document.body.innerHTML = `<iframe srcdoc="${snap.val().html.replace(/"/g, '&quot;')}" style="width:100vw; height:100vh; border:none;"></iframe>`;
+                    } else { document.getElementById('status').innerText = "Project Not Found."; }
+                } catch (e) { document.getElementById('status').innerText = "Access Denied."; }
+            } else { document.getElementById('status').innerText = "Invalid URL."; }
+        };
+    </script>
+</body>
+</html>
